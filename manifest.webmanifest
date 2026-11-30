@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Культурный след — отрывки произведений",
+  "short_name": "Культурный след",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3c3c3c",
+  "icons": [
+    { "src": "icons/artwork-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/artwork-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/artwork-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
