@@ -14,10 +14,24 @@ export function ArtworkExcerptDraft() {
   const [title, setTitle] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
   const [citations, setCitations] = useState('');
   const [validation, setValidation] = useState('');
+  useEffect(() => {
+    if (!image) { setImagePreview(null); return; }
+    const url = URL.createObjectURL(image);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+  useEffect(() => {
+    if (!video) { setVideoPreview(null); return; }
+    const url = URL.createObjectURL(video);
+    setVideoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [video]);
   useEffect(() => { if (user) void dispatch(loadArtworkDraft()); }, [dispatch, user?.id]);
   useEffect(() => {
     setDescription(draft?.shortDescription ?? ''); setDate(draft?.artworkCreationDate ?? '');
@@ -50,10 +64,15 @@ export function ArtworkExcerptDraft() {
       <Form.Group className="mb-3" controlId="artwork-image"><Form.Label>Фото</Form.Label>
         <Form.Control type="file" accept="image/jpeg,image/png,image/webp" required
           onChange={(e) => setImage((e.target as HTMLInputElement).files?.[0] ?? null)} />
+        {imagePreview && <div className="artwork-draft-media mt-2">
+          <img className="artwork-media" src={imagePreview} alt="Предпросмотр выбранного фото" />
+        </div>}
       </Form.Group>
       <Form.Group className="mb-3" controlId="artwork-video"><Form.Label>Видео</Form.Label>
         <Form.Control type="file" accept="video/mp4,video/webm" required
           onChange={(e) => setVideo((e.target as HTMLInputElement).files?.[0] ?? null)} />
+        {videoPreview && <video className="artwork-draft-video mt-2" controls preload="metadata"
+          src={videoPreview} aria-label="Предпросмотр выбранного видео" />}
       </Form.Group>
       <Form.Group className="mb-3" controlId="artwork-title"><Form.Label>Название произведения</Form.Label>
         <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} />
