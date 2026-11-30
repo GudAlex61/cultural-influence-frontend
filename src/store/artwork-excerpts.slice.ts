@@ -6,6 +6,7 @@ import { ARTWORK_EXCERPTS_MOCK } from '../artwork_excerpts/artwork_excerpts.mock
 import { artworkApi } from '../api';
 import { artworkRequestError, isArtworkServiceUnavailable, type ArtworkRequestError } from '../api/artwork-errors';
 import { artworkSessionExpired, artworkSignedOut } from './auth.slice';
+import { ARTWORK_PUBLIC_DEMO } from '../config/artwork-environment';
 
 interface ArtworkExcerptsState {
   filterInput: string;
@@ -38,6 +39,9 @@ export const loadArtworkExcerpts = createAsyncThunk<
 >('artworkExcerpts/load', async (_, { getState, dispatch, rejectWithValue, signal }) => {
   const state = getState();
   const date = state.artworkExcerpts.filterDate;
+  if (ARTWORK_PUBLIC_DEMO) {
+    return { items: ARTWORK_EXCERPTS_MOCK.filter((x) => !date || x.artworkCreationDate === date), source: 'mock' };
+  }
   try {
     const response = await artworkApi.artworkExcerpts.artworkExcerptsControllerGetPublished(
       date ? { artworkCreationDate: date } : {}, { signal },
@@ -56,6 +60,12 @@ export const loadArtworkFeed = createAsyncThunk<
   { id?: number; next?: boolean }, ThunkConfig
 >('artworkExcerpts/feed', async ({ id, next = false }, { getState, dispatch, rejectWithValue, signal }) => {
   const user = getState().auth.user;
+  if (ARTWORK_PUBLIC_DEMO) {
+    let index = id === undefined ? 0 : ARTWORK_EXCERPTS_MOCK.findIndex((x) => x.id === id);
+    if (index < 0) return rejectWithValue({ status: 404, message: 'Отрывок не найден.' });
+    if (next) index = (index + 1) % ARTWORK_EXCERPTS_MOCK.length;
+    return { excerpt: ARTWORK_EXCERPTS_MOCK[index], source: 'mock', viewerId: null };
+  }
   try {
     const response = id === undefined
       ? await artworkApi.artworkExcerpts.artworkExcerptsControllerGetFirstFeed({ signal })

@@ -2,6 +2,7 @@ import { Nav, Navbar } from 'react-bootstrap';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useArtworkDispatch, useArtworkSelector } from '../store/hooks';
 import { logoutArtworkUser } from '../api/artwork-auth';
+import { ARTWORK_PUBLIC_DEMO } from '../config/artwork-environment';
 
 export function ArtworkExcerptNavigation() {
   const { pathname } = useLocation();
@@ -21,7 +22,7 @@ export function ArtworkExcerptNavigation() {
         {user ? <Nav.Link as="button" disabled={busy} onClick={async () => {
           if (await logoutArtworkUser(dispatch)) navigate('/artwork_excerpts');
         }}><span aria-hidden="true">♙</span>Выход</Nav.Link> :
-          <Nav.Link as={Link} to="/users/login" disabled={busy} active={pathname === '/users/login'}>
+          <Nav.Link as={Link} to="/users/login" disabled={busy || ARTWORK_PUBLIC_DEMO} active={pathname === '/users/login'}>
             <span aria-hidden="true">♙</span>Вход</Nav.Link>}
       </Nav>
     </Navbar>

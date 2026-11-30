@@ -1,17 +1,25 @@
 {
   "name": "cultural-influence-frontend",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
-  "description": "ЛР6 — React-интерфейс отрывков произведений с Redux Toolkit и REST API",
+  "description": "ЛР7 — адаптивное приложение Культурный след, PWA, Pages и HTTPS",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-artwork-pwa.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "generate-api": "node scripts/generate-artwork-api.mjs",
     "generate-api:saved": "node scripts/generate-artwork-api.mjs --saved",
     "test": "node --test tests/artwork-state.test.mjs",
-    "test:integration": "node tests/artwork-integration.mjs"
+    "test:integration": "node tests/artwork-integration.mjs",
+    "build:pages": "tsc -b && vite build --mode pages && node scripts/build-artwork-pwa.mjs --pages",
+    "deploy": "npm run build:pages && gh-pages -d dist-pages --branch gh-pages --dotfiles",
+    "setup:lan": "node scripts/setup-artwork-lan.mjs",
+    "start:https": "node scripts/serve-artwork-https.mjs",
+    "test:pwa": "node --test tests/artwork-pwa.test.mjs",
+    "start:lan": "npm run setup:lan && npm run build && npm run start:https",
+    "start:hotspot": "npm run setup:lan -- --hotspot && npm run build && npm run start:https",
+    "allow:phone": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/allow-artwork-phone.ps1"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.14.0",
@@ -29,6 +37,8 @@
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-react": "^5.1.0",
     "esbuild": "^0.28.2",
+    "gh-pages": "^6.3.0",
+    "mkcert": "^3.2.0",
     "swagger-typescript-api": "^13.12.2",
     "typescript": "~5.9.3",
     "vite": "^7.2.2"

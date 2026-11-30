@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { artworkMediaUrl } from '../api/artwork-media-url';
+import { artworkAssetUrl } from '../config/artwork-environment';
 
-export const DEFAULT_ARTWORK_IMAGE = '/media/default-artwork.svg';
-export const DEFAULT_ARTWORK_VIDEO = '/media/default-artwork.webm';
+export const DEFAULT_ARTWORK_IMAGE = artworkAssetUrl('/media/default-artwork.svg');
+export const DEFAULT_ARTWORK_VIDEO = artworkAssetUrl('/media/default-artwork.webm');
 
 interface ArtworkExcerptMediaProps {
   imageUrl: string | null;

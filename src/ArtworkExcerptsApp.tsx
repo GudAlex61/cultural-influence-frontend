@@ -7,6 +7,7 @@ import { ArtworkExcerptDraft } from './pages/ArtworkExcerptDraft';
 import { ArtworkUserLogin } from './pages/ArtworkUserLogin';
 import { useArtworkDispatch, useArtworkSelector } from './store/hooks';
 import { clearArtworkError } from './store/artwork-excerpts.slice';
+import { ARTWORK_PUBLIC_DEMO } from './config/artwork-environment';
 
 export function ArtworkExcerptsApp() {
   const dispatch = useArtworkDispatch();
@@ -21,14 +22,14 @@ export function ArtworkExcerptsApp() {
         {error && <Alert variant="danger" dismissible onClose={() => dispatch(clearArtworkError())}>{error}</Alert>}
         {auth.error && pathname !== '/users/login' && <Alert variant="danger">{auth.error}</Alert>}
         {source === 'mock' && !auth.user && pathname === '/artwork_excerpts' &&
-          <p className="artwork-demo-note">Сервис недоступен. Показаны демонстрационные отрывки.</p>}
+          <p className="artwork-demo-note">{ARTWORK_PUBLIC_DEMO ? 'Демонстрационная версия' : 'Сервис недоступен. Показаны демонстрационные отрывки.'}</p>}
         <Routes>
           <Route path="/" element={<Navigate to="/artwork_excerpts" replace />} />
           <Route path="/artwork_excerpts" element={<ArtworkExcerptGallery />} />
           <Route path="/artwork_excerpts/feed" element={<ArtworkExcerptFeed />} />
           <Route path="/artwork_excerpts/feed/:id" element={<ArtworkExcerptFeed />} />
-          <Route path="/artwork_excerpts/draft" element={<ArtworkExcerptDraft />} />
-          <Route path="/users/login" element={<ArtworkUserLogin />} />
+          <Route path="/artwork_excerpts/draft" element={ARTWORK_PUBLIC_DEMO ? <Navigate to="/artwork_excerpts" replace /> : <ArtworkExcerptDraft />} />
+          <Route path="/users/login" element={ARTWORK_PUBLIC_DEMO ? <Navigate to="/artwork_excerpts" replace /> : <ArtworkUserLogin />} />
           <Route path="*" element={<section className="artwork-empty"><h1>Страница не найдена</h1><Link to="/artwork_excerpts">К плитке произведений</Link></section>} />
         </Routes>
       </main>

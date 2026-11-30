@@ -76,3 +76,47 @@ h1, .artwork-tile h2 { font-family: Georgia, 'Times New Roman', serif; font-weig
 .artwork-feed-actions [aria-pressed="true"] { background: #ed2324; }
 .artwork-feed-actions .btn-primary { background: #ed2324; }
 .artwork-content > .alert { margin: 8px; font-size: 13px; }
+
+/* ЛР7: одна колонка до 360px, две на телефоне, три на планшете, четыре на ПК. */
+body { overflow: hidden; }
+.artwork-shell { width: 100%; max-width: 1120px; }
+.artwork-brand { padding-top: max(16px, env(safe-area-inset-top)); }
+.artwork-gallery { padding: 0 clamp(12px, 3vw, 28px) 20px; }
+.artwork-gallery h1 { font-size: clamp(28px, 5vw, 42px); }
+.artwork-tile { height: auto; min-height: 220px; aspect-ratio: 2 / 3; }
+.artwork-tile h2 { overflow-wrap: anywhere; font-size: clamp(18px, 2.5vw, 24px); }
+.artwork-navigation { padding-bottom: env(safe-area-inset-bottom); }
+.artwork-navigation .navbar-nav { max-width: 600px; margin: auto; }
+.artwork-form-page { width: 100%; max-width: 560px; margin: auto; }
+.artwork-form-page h1, .artwork-draft-title { overflow-wrap: anywhere; }
+.artwork-form-page input, .artwork-form-page textarea { max-width: 100%; }
+.artwork-feed { width: calc(100% - 16px); max-width: 520px; margin: 8px auto; }
+.artwork-shell:has(.artwork-feed) .artwork-brand {
+  width: calc(100% - 16px); max-width: 520px; left: 50%; right: auto; transform: translateX(-50%);
+}
+.artwork-feed-copy h1 { font-size: clamp(24px, 5vw, 38px); overflow-wrap: anywhere; }
+.artwork-feed-copy { left: 16px; right: 108px; }
+@media (max-width: 359px) {
+  .artwork-grid { grid-template-columns: minmax(0, 1fr); }
+  .artwork-tile { min-height: 280px; max-height: 420px; }
+  .artwork-brand a { font-size: 13px; }
+  .artwork-feed-actions { width: 72px; right: 8px; }
+  .artwork-feed-copy { right: 92px; left: 12px; }
+}
+@media (min-width: 600px) {
+  .artwork-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+}
+@media (min-width: 992px) {
+  .artwork-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+}
+@media (max-height: 650px) {
+  .artwork-navigation { flex-basis: 56px; }
+  .artwork-navigation .nav-link { min-height: 56px; }
+  .artwork-feed-actions { gap: 6px; bottom: 12px; }
+  .artwork-feed-actions div, .artwork-feed-actions button { min-height: 40px; padding: 4px; }
+  .artwork-feed-actions .artwork-action-icon { font-size: 18px; }
+  .artwork-feed-copy { bottom: 14px; }
+  .artwork-feed-copy h1 { font-size: 24px; margin: 6px 0; }
+  .artwork-description { font-size: 12px; max-height: 22dvh; }
+  .artwork-shell:has(.artwork-feed) .artwork-brand { padding-top: 10px; }
+}

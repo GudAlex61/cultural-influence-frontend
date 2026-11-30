@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? '/cultural-influence-frontend/' : '/',
+  build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist' },
   plugins: [react()],
   server: {
     port: 3000, strictPort: true,
@@ -22,4 +24,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

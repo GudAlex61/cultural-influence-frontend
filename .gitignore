@@ -1,7 +1,15 @@
 node_modules/
 dist/
+dist-pages/
 .env
 *.local
 *.log
 *.tsbuildinfo
 screenshots/
+.certs/
+.local/
+*.key
+*.pfx
+*.pem
+.playwright-cli/
+output/
