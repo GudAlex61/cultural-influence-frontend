@@ -67,9 +67,25 @@ try {
   assert.equal(liked.isLiked, 1);
   const repeated = await dispatch(app.likeArtworkExcerpt({ id: excerptId, liked: 1 }));
   assert.equal(repeated.likeCount, liked.likeCount);
+  // A second browser/device has its own cookie and Redux store for the same user.
+  const secondLogin = await axios.post(`${origin}/api/sessions`, {
+    username: credentials.username, password: credentials.password,
+  });
+  const secondCookie = secondLogin.headers['set-cookie'][0].split(';')[0];
+  assert.notEqual(secondCookie, cookie);
+  const secondDevice = axios.create({ baseURL: `${origin}/api`, headers: { Cookie: secondCookie } });
+  const secondCard = await secondDevice.get(`/artwork_excerpts/feed/${excerptId}`);
+  assert.equal(secondCard.data.isLiked, 1);
+  assert.equal(secondCard.data.likeCount, liked.likeCount);
+  await secondDevice.post(`/artwork_excerpts/${excerptId}/likes`, { liked: 0 });
+  const refreshed = await dispatch(app.loadArtworkFeed({ id: excerptId }));
+  assert.equal(refreshed.excerpt.isLiked, 0);
+  assert.equal(refreshed.excerpt.likeCount, liked.likeCount - 1);
+  await secondDevice.post('/sessions/logout');
   const unliked = await dispatch(app.likeArtworkExcerpt({ id: excerptId, liked: 0 }));
   assert.equal(unliked.isLiked, 0);
   assert.equal(unliked.likeCount, liked.likeCount - 1);
+  console.log('PASS two independent sessions see persisted like/unlike and the same count');
   const other = axios.create({ baseURL: `${origin}/api` });
   await other.post('/users', { ...credentials, username: `${credentials.username}_other` });
   const otherLogin = await other.post('/sessions', { username: `${credentials.username}_other`, password: credentials.password });

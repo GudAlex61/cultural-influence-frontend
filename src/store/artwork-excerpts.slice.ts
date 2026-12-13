@@ -20,11 +20,12 @@ interface ArtworkExcerptsState {
   error: string | null;
   listRequestId: string | null;
   feedRequestId: string | null;
+  likeRequestId: string | null;
 }
 const initialState: ArtworkExcerptsState = {
   filterInput: '', filterDate: '', items: [], current: null, draft: null,
   source: null, viewerId: null, pending: 0, error: null,
-  listRequestId: null, feedRequestId: null,
+  listRequestId: null, feedRequestId: null, likeRequestId: null,
 };
 type ThunkConfig = { state: RootState; rejectValue: ArtworkRequestError };
 
@@ -113,6 +114,7 @@ export const likeArtworkExcerpt = createAsyncThunk<ArtworkExcerpt,
     try { return (await artworkApi.artworkExcerpts.artworkExcerptsControllerSetLike({ id }, { liked })).data; }
     catch (error) { return rejectWithValue(failure(error, dispatch)); }
   },
+  { condition: (_, { getState }) => getState().artworkExcerpts.likeRequestId === null },
 );
 
 export const deleteArtworkExcerpt = createAsyncThunk<number, number, ThunkConfig>(
@@ -138,14 +140,18 @@ const artworkExcerptsSlice = createSlice({
       .addCase(artworkSessionExpired, () => ({ ...initialState }))
       .addCase(loadArtworkExcerpts.pending, (state, action) => { state.listRequestId = action.meta.requestId; })
       .addCase(loadArtworkExcerpts.fulfilled, (state, action) => {
-        if (state.listRequestId !== action.meta.requestId) return;
+        if (state.listRequestId !== action.meta.requestId || state.likeRequestId !== null) return;
         state.items = action.payload.items; state.source = action.payload.source;
+        const current = state.items.find((item) => item.id === state.current?.id);
+        if (current) state.current = current;
       })
       .addCase(loadArtworkFeed.pending, (state, action) => { state.feedRequestId = action.meta.requestId; })
       .addCase(loadArtworkFeed.fulfilled, (state, action) => {
-        if (state.feedRequestId !== action.meta.requestId) return;
+        if (state.feedRequestId !== action.meta.requestId || state.likeRequestId !== null) return;
         state.current = action.payload.excerpt; state.source = action.payload.source;
         state.viewerId = action.payload.viewerId;
+        const index = state.items.findIndex((item) => item.id === action.payload.excerpt.id);
+        if (index >= 0) state.items[index] = action.payload.excerpt;
       })
       .addCase(loadArtworkFeed.rejected, (state, action) => {
         if (state.feedRequestId === action.meta.requestId && !action.meta.aborted) state.current = null;
@@ -155,7 +161,17 @@ const artworkExcerptsSlice = createSlice({
       .addCase(publishArtworkDraft.fulfilled, (state, action) => {
         state.draft = null; state.current = action.payload; state.source = 'api';
       })
+      .addCase(likeArtworkExcerpt.pending, (state, action) => {
+        state.likeRequestId = action.meta.requestId;
+        // A GET started before the mutation must not restore the old heart/count.
+        state.feedRequestId = null; state.listRequestId = null;
+      })
+      .addCase(likeArtworkExcerpt.rejected, (state, action) => {
+        if (state.likeRequestId === action.meta.requestId) state.likeRequestId = null;
+      })
       .addCase(likeArtworkExcerpt.fulfilled, (state, action) => {
+        if (state.likeRequestId !== action.meta.requestId) return;
+        state.likeRequestId = null;
         const index = state.items.findIndex((x) => x.id === action.payload.id);
         if (index >= 0) state.items[index] = action.payload;
         if (state.current?.id === action.payload.id) state.current = action.payload;

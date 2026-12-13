@@ -107,3 +107,50 @@ test('stale gallery response cannot overwrite a newer query', async () => {
   finishFirst(); await first;
   assert.deepEqual(store.getState().artworkExcerpts.items, []);
 });
+
+test('a late GET cannot undo a confirmed like and both views use the server response', async () => {
+  app.artworkApi.instance.defaults.adapter = async (config) => response(config, [row]);
+  await store.dispatch(app.loadArtworkExcerpts());
+  let finishFeed;
+  app.artworkApi.instance.defaults.adapter = (config) => config.method === 'get'
+    ? new Promise((resolve) => { finishFeed = () => resolve(response(config, row)); })
+    : Promise.resolve(response(config, { ...row, isLiked: 1, likeCount: 1 }));
+  const staleFeed = store.dispatch(app.loadArtworkFeed({ id: 1 }));
+  await store.dispatch(app.likeArtworkExcerpt({ id: 1, liked: 1 }));
+  finishFeed(); await staleFeed;
+  assert.equal(store.getState().artworkExcerpts.items[0].isLiked, 1);
+  assert.equal(store.getState().artworkExcerpts.items[0].likeCount, 1);
+});
+
+test('duplicate clicks do not send overlapping like mutations', async () => {
+  let calls = 0, finish;
+  app.artworkApi.instance.defaults.adapter = (config) => {
+    calls++;
+    return new Promise((resolve) => { finish = () => resolve(response(config, { ...row, isLiked: 1, likeCount: 1 })); });
+  };
+  const first = store.dispatch(app.likeArtworkExcerpt({ id: 1, liked: 1 }));
+  const second = await store.dispatch(app.likeArtworkExcerpt({ id: 1, liked: 0 }));
+  assert.equal(second.meta.condition, true);
+  assert.equal(calls, 1);
+  finish(); await first;
+  assert.equal(store.getState().artworkExcerpts.likeRequestId, null);
+  assert.equal(store.getState().artworkExcerpts.pending, 0);
+});
+
+test('reopening a card fetches likes changed by another device and supports unlike', async () => {
+  const laptop = app.createArtworkStore();
+  let liked = 0;
+  app.artworkApi.instance.defaults.adapter = async (config) => {
+    if (config.method === 'post') liked = JSON.parse(config.data).liked;
+    return response(config, { ...row, isLiked: liked, likeCount: liked });
+  };
+  await laptop.dispatch(app.loadArtworkFeed({ id: 1 }));
+  await store.dispatch(app.likeArtworkExcerpt({ id: 1, liked: 1 }));
+  await laptop.dispatch(app.loadArtworkFeed({ id: 1 }));
+  assert.equal(laptop.getState().artworkExcerpts.current.isLiked, 1);
+  assert.equal(laptop.getState().artworkExcerpts.current.likeCount, 1);
+  await laptop.dispatch(app.likeArtworkExcerpt({ id: 1, liked: 0 }));
+  await store.dispatch(app.loadArtworkFeed({ id: 1 }));
+  assert.equal(store.getState().artworkExcerpts.current.isLiked, 0);
+  assert.equal(store.getState().artworkExcerpts.current.likeCount, 0);
+});

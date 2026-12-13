@@ -11,11 +11,22 @@ export function ArtworkExcerptFeed() {
   const navigate = useNavigate();
   const dispatch = useArtworkDispatch();
   const user = useArtworkSelector((s) => s.auth.user);
-  const { current: excerpt, pending, viewerId, error, source } = useArtworkSelector((s) => s.artworkExcerpts);
+  const { current: excerpt, pending, error, source } = useArtworkSelector((s) => s.artworkExcerpts);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   useEffect(() => {
-    if (id && excerpt?.id === Number(id) && viewerId === (user?.id ?? null)) return;
-    void dispatch(loadArtworkFeed({ id: id === undefined ? undefined : Number(id) }));
+    // Another device can change a like while this browser keeps its Redux store.
+    const refresh = () => {
+      if (document.visibilityState === 'visible') {
+        void dispatch(loadArtworkFeed({ id: id === undefined ? undefined : Number(id) }));
+      }
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [dispatch, id, user?.id]);
   useEffect(() => {
     setDescriptionExpanded(false);
